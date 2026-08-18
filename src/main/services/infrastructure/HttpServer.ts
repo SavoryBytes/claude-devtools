@@ -16,6 +16,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
+import type { SshConnectionConfig } from './SshConnectionManager';
+
 const logger = createLogger('Service:HttpServer');
 
 /**
@@ -56,7 +58,7 @@ export class HttpServer {
    */
   async start(
     services: HttpServices,
-    sshModeSwitchCallback: (mode: 'local' | 'ssh') => Promise<void>,
+    sshModeSwitchCallback: (mode: 'local' | 'ssh', config?: SshConnectionConfig) => Promise<void>,
     preferredPort: number = 3456,
     host: string = '127.0.0.1'
   ): Promise<number> {

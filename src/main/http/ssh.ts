@@ -28,7 +28,7 @@ const logger = createLogger('HTTP:ssh');
 export function registerSshRoutes(
   app: FastifyInstance,
   connectionManager: SshConnectionManager,
-  modeSwitchCallback: (mode: 'local' | 'ssh') => Promise<void>
+  modeSwitchCallback: (mode: 'local' | 'ssh', config?: SshConnectionConfig) => Promise<void>
 ): void {
   const configManager = ConfigManager.getInstance();
 
@@ -36,7 +36,7 @@ export function registerSshRoutes(
   app.post<{ Body: SshConnectionConfig }>('/api/ssh/connect', async (request) => {
     try {
       await connectionManager.connect(request.body);
-      await modeSwitchCallback('ssh');
+      await modeSwitchCallback('ssh', request.body);
       return { success: true, data: connectionManager.getStatus() };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

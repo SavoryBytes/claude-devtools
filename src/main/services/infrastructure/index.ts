@@ -14,6 +14,7 @@
  * - ServiceContext: Service bundle for a single workspace context
  * - ServiceContextRegistry: Registry coordinator for all contexts
  * - HttpServer: Fastify-based HTTP server for API and static file serving
+ * - createSshServiceContext: Shared SSH-connect -> ServiceContext builder (IPC + HTTP)
  */
 
 export * from './ConfigManager';
@@ -29,5 +30,6 @@ export * from './SshConfigParser';
 export * from './SshConnectionManager';
 export * from './SshFileSystemProvider';
 export * from './SshHostResolver';
+export * from './sshServiceContext';
 export * from './TriggerManager';
 export * from './UpdaterService';

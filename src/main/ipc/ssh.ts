@@ -19,11 +19,10 @@ const SSH_GET_CONFIG_HOSTS = 'ssh:getConfigHosts';
 const SSH_RESOLVE_HOST = 'ssh:resolveHost';
 const SSH_SAVE_LAST_CONNECTION = 'ssh:saveLastConnection';
 const SSH_GET_LAST_CONNECTION = 'ssh:getLastConnection';
-import * as path from 'path';
-
-import { configManager, ServiceContext } from '../services';
+import { configManager, createSshServiceContext } from '../services';
 
 import type {
+  ServiceContext,
   ServiceContextRegistry,
   SshConnectionConfig,
   SshConnectionManager,
@@ -72,37 +71,8 @@ export function registerSshHandlers(ipcMain: IpcMain): void {
       // Connect to SSH host
       await connectionManager.connect(config);
 
-      // Get provider and remote path
-      const provider = connectionManager.getProvider();
-      const remoteProjectsPath = connectionManager.getRemoteProjectsPath() ?? undefined;
-      const remoteTodosPath = remoteProjectsPath
-        ? path.join(path.dirname(remoteProjectsPath), 'todos')
-        : undefined;
-
-      // Generate context ID
-      const contextId = `ssh-${config.host}`;
-
-      // Destroy existing SSH context if any (reconnection case)
-      if (registry.has(contextId)) {
-        logger.info(`Destroying existing SSH context: ${contextId}`);
-        registry.destroy(contextId);
-      }
-
-      // Create new SSH context
-      const sshContext = new ServiceContext({
-        id: contextId,
-        type: 'ssh',
-        fsProvider: provider,
-        projectsDir: remoteProjectsPath,
-        todosDir: remoteTodosPath,
-      });
-
-      // Register and start SSH context
-      registry.registerContext(sshContext);
-      sshContext.start();
-
-      // Switch to SSH context
-      registry.switch(contextId);
+      // Build, register, and switch to the ssh-<host> context
+      const sshContext = createSshServiceContext(connectionManager, registry, config.host);
 
       // Re-wire file watcher events only (renderer's connectSsh() handles state)
       onContextRewire(sshContext);

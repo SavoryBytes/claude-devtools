@@ -70,6 +70,7 @@ import { HttpServer } from './services/infrastructure/HttpServer';
 import {
   configManager,
   configManagerPromise,
+  createSshServiceContext,
   LocalFileSystemProvider,
   NotificationManager,
   ServiceContext,
@@ -77,6 +78,8 @@ import {
   SshConnectionManager,
   UpdaterService,
 } from './services';
+
+import type { SshConnectionConfig } from './services';
 
 // =============================================================================
 // Application State
@@ -158,12 +161,21 @@ function wireFileWatcherEvents(context: ServiceContext): void {
 
 /**
  * Handles mode switch requests from the HTTP server.
- * Switches the active context back to local when requested.
+ * Switches the active context back to local when requested, or — for 'ssh' —
+ * builds/registers/switches the ssh-<host> context so an externally-driven
+ * connect (e.g. via the HTTP sidecar, not the in-app Connection UI) actually
+ * changes what the dashboard displays, not just SshConnectionManager's status.
  */
-async function handleModeSwitch(mode: 'local' | 'ssh'): Promise<void> {
+async function handleModeSwitch(mode: 'local' | 'ssh', config?: SshConnectionConfig): Promise<void> {
   if (mode === 'local' && contextRegistry.getActiveContextId() !== 'local') {
     const { current } = contextRegistry.switch('local');
     onContextSwitched(current);
+    return;
+  }
+
+  if (mode === 'ssh' && config && contextRegistry.getActiveContextId() !== `ssh-${config.host}`) {
+    const sshContext = createSshServiceContext(sshConnectionManager, contextRegistry, config.host);
+    onContextSwitched(sshContext);
   }
 }
 

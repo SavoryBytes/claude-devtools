@@ -29,7 +29,10 @@ import type {
   SubagentResolver,
   UpdaterService,
 } from '../services';
-import type { SshConnectionManager } from '../services/infrastructure/SshConnectionManager';
+import type {
+  SshConnectionConfig,
+  SshConnectionManager,
+} from '../services/infrastructure/SshConnectionManager';
 import type { FastifyInstance } from 'fastify';
 
 const logger = createLogger('HTTP:routes');
@@ -48,7 +51,7 @@ export interface HttpServices {
 export function registerHttpRoutes(
   app: FastifyInstance,
   services: HttpServices,
-  sshModeSwitchCallback: (mode: 'local' | 'ssh') => Promise<void>
+  sshModeSwitchCallback: (mode: 'local' | 'ssh', config?: SshConnectionConfig) => Promise<void>
 ): void {
   registerProjectRoutes(app, services);
   registerSessionRoutes(app, services);
