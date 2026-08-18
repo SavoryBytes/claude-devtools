@@ -483,12 +483,14 @@ function createWindow(): void {
     });
   }
 
-  // Set traffic light position + notify renderer on first load, and auto-check for updates
+  // Set traffic light position + notify renderer on first load.
+  // Auto-update check disabled: this is a locally-patched build (see
+  // fix/http-ssh-connect-context-switch), and upstream's own release would
+  // silently overwrite the patch. Manual check still works via the
+  // updater:check IPC/HTTP routes if ever needed.
   mainWindow.webContents.on('did-finish-load', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       syncTrafficLightPosition(mainWindow);
-      // Auto-check for updates 3 seconds after window loads
-      setTimeout(() => updaterService.checkForUpdates(), 3000);
     }
   });
 
